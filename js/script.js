@@ -96,6 +96,19 @@ function createProfessionalCard(professional, registrationIndex){
   profession.className = "profession";
   profession.textContent = professional.profession;
 
+  const rating = document.createElement("div");
+  rating.className = "rating rating-empty";
+  rating.setAttribute("aria-label", "Ainda sem avaliações");
+
+  const emptyStars = document.createElement("span");
+  emptyStars.className = "empty-stars";
+  emptyStars.setAttribute("aria-hidden", "true");
+  emptyStars.textContent = "☆☆☆☆☆";
+
+  const ratingStatus = document.createElement("span");
+  ratingStatus.textContent = "Ainda sem avaliações";
+  rating.append(emptyStars, ratingStatus);
+
   const bio = document.createElement("p");
   bio.className = "bio";
   bio.textContent = professional.description;
@@ -121,7 +134,7 @@ function createProfessionalCard(professional, registrationIndex){
     addWhatsAppButton.textContent = "Adicionar WhatsApp";
     footer.append(location, addWhatsAppButton, profileButton);
   }
-  card.append(avatar, badge, name, profession, bio, footer);
+  card.append(avatar, badge, name, profession, rating, bio, footer);
   return card;
 }
 

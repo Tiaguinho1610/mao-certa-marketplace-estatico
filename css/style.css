@@ -694,6 +694,19 @@ a {
   color: #92979b;
 }
 
+.rating-empty {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #92979b;
+}
+
+.rating-empty .empty-stars {
+  color: #aeb3b7;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
 .bio {
   font-size: 12px;
   color: #687078;

@@ -26,7 +26,7 @@ Landing page responsiva inspirada na identidade visual do material de divulgaç�
 
 ## Cadastro de profissionais (protótipo)
 
-O formulário permite cadastrar nome, profissão, cidade, WhatsApp e descrição do serviço. O novo perfil aparece na lista com um botão que abre uma conversa no WhatsApp e fica salvo no armazenamento local do navegador, inclusive após atualizar a página. Perfis antigos sem número podem ser atualizados pelo botão "Adicionar WhatsApp". Os cadastros não são enviados a um servidor e não ficam visíveis para outras pessoas ou dispositivos. Para publicar os perfis para todos, é necessário conectar um backend ou banco de dados. Os perfis de exemplo não têm contatos reais cadastrados.
+O formulário permite cadastrar nome, profissão, cidade, WhatsApp e descrição do serviço. O novo perfil aparece na lista com um botão que abre uma conversa no WhatsApp e fica salvo no armazenamento local do navegador, inclusive após atualizar a página. Perfis antigos sem número podem ser atualizados pelo botão "Adicionar WhatsApp". Perfis sem avaliações mostram estrelas vazias e o aviso "Ainda sem avaliações", sem atribuir uma nota. Os cadastros não são enviados a um servidor e não ficam visíveis para outras pessoas ou dispositivos. Para publicar os perfis para todos, é necessário conectar um backend ou banco de dados. Os perfis de exemplo não têm contatos reais cadastrados.
 
 ## Próxima etapa para transformar em marketplace real
 
