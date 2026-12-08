@@ -483,3 +483,16 @@ navLinks.querySelectorAll("a").forEach(link => {
     menuButton.setAttribute("aria-label", "Abrir menu");
   });
 });
+
+document.querySelectorAll('a[href="#seja-profissional"]').forEach(link => {
+  link.addEventListener("click", event => {
+    event.preventDefault();
+    if(window.location.hash !== "#seja-profissional"){
+      window.history.pushState(null, "", "#seja-profissional");
+    }
+    document.getElementById("seja-profissional").scrollIntoView({
+      behavior: "instant",
+      block: "start"
+    });
+  });
+});

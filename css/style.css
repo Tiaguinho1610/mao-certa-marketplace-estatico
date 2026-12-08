@@ -837,6 +837,7 @@ a {
   padding: 60px 0;
   position: relative;
   overflow: hidden;
+  scroll-margin-top: 88px;
 }
 
 .pro-banner:after {
@@ -1147,6 +1148,10 @@ a {
 
   .section {
     padding: 65px 0;
+  }
+
+  .pro-banner {
+    scroll-margin-top: 78px;
   }
 
   .section-heading {
