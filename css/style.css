@@ -701,18 +701,32 @@ a {
   margin: 12px 0;
 }
 
+.contact-note {
+  font-size: 10px;
+  color: #8a6c00;
+  margin: -8px 0 10px;
+}
+
 .card-footer {
   border-top: 1px solid #eee;
   padding-top: 14px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 8px;
   font-size: 10px;
   color: #7a8085;
 }
 
+.card-footer > span:first-child {
+  flex: 1 1 100%;
+}
+
 .outline-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: #fff;
   border: 1px solid #d8dadd;
   border-radius: 8px;
@@ -723,6 +737,16 @@ a {
 
 .outline-btn:hover {
   border-color: #111;
+}
+
+.whatsapp-btn {
+  color: #176b3a;
+  border-color: #b7dfc5;
+}
+
+.whatsapp-btn:hover {
+  color: #0f512b;
+  border-color: #176b3a;
 }
 
 
@@ -947,6 +971,19 @@ a {
 .modal-box textarea {
   resize: vertical;
   min-height: 90px;
+}
+
+.modal-box .consent-field {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 4px 0;
+  font-weight: 500;
+}
+
+.modal-box .consent-field input {
+  width: auto;
+  margin-top: 2px;
 }
 
 .form-note,

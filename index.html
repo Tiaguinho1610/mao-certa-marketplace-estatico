@@ -134,6 +134,7 @@
             <p class="profession">⚡ Eletricista</p>
             <div class="rating">★ <strong>4,9</strong> <span>(127 avaliações)</span></div>
             <p class="bio">Instalações elétricas, manutenção, iluminação e pequenos projetos.</p>
+            <p class="contact-note">WhatsApp não informado</p>
             <div class="card-footer"><span>⌖ Gravataí - RS</span><button class="outline-btn profile-btn">Ver perfil</button></div>
           </article>
 
@@ -144,6 +145,7 @@
             <p class="profession">🚰 Encanador</p>
             <div class="rating">★ <strong>4,8</strong> <span>(93 avaliações)</span></div>
             <p class="bio">Vazamentos, instalações hidráulicas, torneiras e manutenção.</p>
+            <p class="contact-note">WhatsApp não informado</p>
             <div class="card-footer"><span>⌖ Canoas - RS</span><button class="outline-btn profile-btn">Ver perfil</button></div>
           </article>
 
@@ -154,6 +156,7 @@
             <p class="profession">🧱 Pedreiro</p>
             <div class="rating">★ <strong>5,0</strong> <span>(76 avaliações)</span></div>
             <p class="bio">Reformas, alvenaria, pisos, revestimentos e acabamento.</p>
+            <p class="contact-note">WhatsApp não informado</p>
             <div class="card-footer"><span>⌖ Porto Alegre - RS</span><button class="outline-btn profile-btn">Ver perfil</button></div>
           </article>
 
@@ -164,6 +167,7 @@
             <p class="profession">⚡ Eletricista</p>
             <div class="rating">★ <strong>4,9</strong> <span>(58 avaliações)</span></div>
             <p class="bio">Quadros elétricos, tomadas, iluminação e manutenção residencial.</p>
+            <p class="contact-note">WhatsApp não informado</p>
             <div class="card-footer"><span>⌖ Novo Hamburgo - RS</span><button class="outline-btn profile-btn">Ver perfil</button></div>
           </article>
         </div>
@@ -239,9 +243,15 @@
         </select>
         <label for="professionalCity">Cidade e estado</label>
         <input id="professionalCity" name="city" type="text" autocomplete="address-level2" placeholder="Ex.: Gravataí - RS" required>
+        <label for="professionalWhatsapp">WhatsApp com DDD</label>
+        <input id="professionalWhatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="(51) 99999-9999" required>
         <label for="professionalDescription">Descreva seus serviços</label>
         <textarea id="professionalDescription" name="description" rows="3" maxlength="240" required></textarea>
-        <p class="form-note">Este protótipo salva o cadastro somente neste navegador. Para divulgar seu perfil para outras pessoas, será necessário conectar um banco de dados.</p>
+        <label class="consent-field">
+          <input name="whatsappConsent" type="checkbox" required>
+          <span>Autorizo exibir meu WhatsApp no perfil para contato de clientes.</span>
+        </label>
+        <p class="form-note">O WhatsApp será usado no botão de contato. Este protótipo salva o cadastro somente neste navegador; para divulgar seu perfil a outras pessoas, será necessário conectar um banco de dados.</p>
         <p class="form-status" id="registerStatus" role="status" aria-live="polite"></p>
         <button class="btn btn-primary" type="submit">Cadastrar profissional</button>
       </form>
