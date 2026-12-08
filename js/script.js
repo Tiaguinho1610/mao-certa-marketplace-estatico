@@ -11,6 +11,9 @@ const grid = document.getElementById("professionalGrid");
 const storageKey = "maoCerta.professionals";
 let editingProfessionalIndex = null;
 let reviewingProfessionalIndex = null;
+let selectedCategory = "Todos";
+let submittedService = "";
+let submittedLocation = "";
 
 function openModal(title, text, activeForm = null){
   modalTitle.textContent = title;
@@ -185,6 +188,32 @@ try {
   console.error("Não foi possível carregar os cadastros de profissionais.", error);
 }
 
+function normalizeSearchText(value){
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("pt-BR")
+    .trim();
+}
+
+function filterProfessionalCards(){
+  const matchingCards = [];
+  grid.querySelectorAll(".professional-card").forEach(card => {
+    const name = normalizeSearchText(card.querySelector("h3").textContent);
+    const profession = normalizeSearchText(card.querySelector(".profession").textContent);
+    const description = normalizeSearchText(card.querySelector(".bio").textContent);
+    const city = normalizeSearchText(card.querySelector(".card-footer span").textContent);
+    const matchesCategory = selectedCategory === "Todos" || card.dataset.category === selectedCategory;
+    const matchesService = !submittedService ||
+      [name, profession, description].some(value => value.includes(submittedService));
+    const matchesLocation = !submittedLocation || city.includes(submittedLocation);
+    const matches = matchesCategory && matchesService && matchesLocation;
+    card.style.display = matches ? "" : "none";
+    if(matches) matchingCards.push(card);
+  });
+  return matchingCards;
+}
+
 document.getElementById("registerBtn").addEventListener("click", () => {
   if(storageError){
     openModal("Cadastro indisponível", "Não foi possível ler os cadastros salvos neste navegador. Confira as permissões de armazenamento e tente novamente. Nenhum dado foi alterado.");
@@ -250,6 +279,10 @@ registerForm.addEventListener("submit", event => {
       grid.appendChild(updatedCard);
     }
     editingProfessionalIndex = null;
+    submittedService = "";
+    submittedLocation = "";
+    document.getElementById("serviceSearch").value = "";
+    document.getElementById("locationSearch").value = "";
     document.querySelector('.filter[data-filter="Todos"]').click();
     registerForm.reset();
     registerForm.querySelector('button[type="submit"]').textContent = "Cadastrar profissional";
@@ -388,10 +421,8 @@ document.querySelectorAll(".filter").forEach(filter => {
   filter.addEventListener("click", () => {
     document.querySelectorAll(".filter").forEach(f => f.classList.remove("active"));
     filter.classList.add("active");
-    const selected = filter.dataset.filter;
-    grid.querySelectorAll(".professional-card").forEach(card => {
-      card.style.display = selected === "Todos" || card.dataset.category === selected ? "" : "none";
-    });
+    selectedCategory = filter.dataset.filter;
+    filterProfessionalCards();
   });
 });
 
@@ -404,14 +435,31 @@ document.querySelectorAll(".category-card").forEach(card => {
 
 document.getElementById("searchForm").addEventListener("submit", e => {
   e.preventDefault();
-  const service = document.getElementById("serviceSearch").value.trim();
-  const location = document.getElementById("locationSearch").value.trim();
+  const service = normalizeSearchText(document.getElementById("serviceSearch").value);
+  const location = normalizeSearchText(document.getElementById("locationSearch").value);
   if(!service && !location){
-    openModal("Faça uma busca", "Digite um serviço ou uma cidade para encontrar profissionais.");
+    openModal("Faça uma busca", "Digite o nome de um profissional, um serviço ou uma cidade.");
     return;
   }
-  const query = [service, location].filter(Boolean).join(" em ");
-  openModal("Busca realizada", `A busca por "${query}" está pronta para ser conectada ao banco de profissionais e aos filtros reais.`);
+
+  submittedService = service;
+  submittedLocation = location;
+  selectedCategory = "Todos";
+  document.querySelectorAll(".filter").forEach(filter => {
+    filter.classList.toggle("active", filter.dataset.filter === "Todos");
+  });
+  const matches = filterProfessionalCards();
+  if(matches.length === 0){
+    const query = [service, location].filter(Boolean).join(" em ");
+    openModal("Nenhum profissional encontrado", `Não encontramos profissionais para "${query}". Tente outro nome, serviço ou cidade.`);
+    return;
+  }
+
+  document.getElementById("profissionais").scrollIntoView({behavior:"smooth"});
+  if(matches.length === 1){
+    matches[0].scrollIntoView({behavior:"smooth", block:"center"});
+    matches[0].querySelector(".profile-btn").click();
+  }
 });
 
 document.getElementById("demoForm").addEventListener("submit", e => {

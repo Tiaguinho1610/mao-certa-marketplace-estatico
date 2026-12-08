@@ -4,7 +4,7 @@ Landing page responsiva inspirada na identidade visual do material de divulgaç�
 - Preto + amarelo como cores principais
 - Profissionais verificados
 - Categorias de serviços
-- Busca por serviço e localização
+- Busca por nome, serviço e localização, com acesso direto ao perfil quando há um único resultado
 - Cards de profissionais
 - Fluxo "Encontre → Compare → Contrate"
 - Área para cadastro de profissionais
