@@ -24,6 +24,10 @@ Landing page responsiva inspirada na identidade visual do material de divulgaç�
 - `js/script.js` — filtros, busca e modais
 - `assets/` — imagens e materiais
 
+## Cadastro de profissionais (protótipo)
+
+O formulário permite cadastrar nome, profissão, cidade e descrição do serviço. O novo perfil aparece na lista e fica salvo no armazenamento local do navegador, inclusive após atualizar a página. Os cadastros não são enviados a um servidor e não ficam visíveis para outras pessoas ou dispositivos. Para publicar os perfis para todos, é necessário conectar um backend ou banco de dados.
+
 ## Próxima etapa para transformar em marketplace real
 
 1. Login/cadastro de cliente e profissional.
