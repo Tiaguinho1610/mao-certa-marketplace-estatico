@@ -3,17 +3,21 @@ const modalTitle = document.getElementById("modalTitle");
 const modalText = document.getElementById("modalText");
 const demoForm = document.getElementById("demoForm");
 const registerForm = document.getElementById("registerForm");
+const reviewForm = document.getElementById("reviewForm");
 const registerStatus = document.getElementById("registerStatus");
+const reviewStatus = document.getElementById("reviewStatus");
 const whatsappInput = document.getElementById("professionalWhatsapp");
 const grid = document.getElementById("professionalGrid");
 const storageKey = "maoCerta.professionals";
 let editingProfessionalIndex = null;
+let reviewingProfessionalIndex = null;
 
 function openModal(title, text, activeForm = null){
   modalTitle.textContent = title;
   modalText.textContent = text;
   demoForm.hidden = activeForm !== "demo";
   registerForm.hidden = activeForm !== "register";
+  reviewForm.hidden = activeForm !== "review";
   modal.classList.add("open");
   modal.setAttribute("aria-hidden","false");
 }
@@ -40,7 +44,18 @@ function readRegisteredProfessionals(){
     typeof professional.profession !== "string" ||
     typeof professional.city !== "string" ||
     typeof professional.description !== "string" ||
-    (professional.whatsapp !== undefined && typeof professional.whatsapp !== "string")
+    (professional.whatsapp !== undefined && typeof professional.whatsapp !== "string") ||
+    (professional.reviews !== undefined && (
+      !Array.isArray(professional.reviews) ||
+      professional.reviews.some(review =>
+        !review ||
+        !Number.isInteger(review.rating) ||
+        review.rating < 1 ||
+        review.rating > 5 ||
+        typeof review.comment !== "string" ||
+        typeof review.createdAt !== "string"
+      )
+    ))
   )){
     throw new Error("Os cadastros salvos neste navegador estão em um formato inválido.");
   }
@@ -96,18 +111,28 @@ function createProfessionalCard(professional, registrationIndex){
   profession.className = "profession";
   profession.textContent = professional.profession;
 
+  const reviews = professional.reviews || [];
   const rating = document.createElement("div");
-  rating.className = "rating rating-empty";
-  rating.setAttribute("aria-label", "Ainda sem avaliações");
+  rating.className = reviews.length ? "rating rating-summary" : "rating rating-empty";
 
-  const emptyStars = document.createElement("span");
-  emptyStars.className = "empty-stars";
-  emptyStars.setAttribute("aria-hidden", "true");
-  emptyStars.textContent = "☆☆☆☆☆";
-
-  const ratingStatus = document.createElement("span");
-  ratingStatus.textContent = "Ainda sem avaliações";
-  rating.append(emptyStars, ratingStatus);
+  const stars = document.createElement("span");
+  stars.className = reviews.length ? "review-stars" : "empty-stars";
+  stars.setAttribute("aria-hidden", "true");
+  if(reviews.length){
+    const average = reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length;
+    const roundedStars = Math.round(average);
+    stars.textContent = `${"★".repeat(roundedStars)}${"☆".repeat(5 - roundedStars)}`;
+    const score = document.createElement("span");
+    score.textContent = `${average.toLocaleString("pt-BR", {minimumFractionDigits: 1, maximumFractionDigits: 1})} (${reviews.length} avaliações)`;
+    rating.setAttribute("aria-label", `Nota média ${score.textContent}`);
+    rating.append(stars, score);
+  } else {
+    stars.textContent = "☆☆☆☆☆";
+    const ratingStatus = document.createElement("span");
+    ratingStatus.textContent = "Ainda sem avaliações";
+    rating.setAttribute("aria-label", "Ainda sem avaliações");
+    rating.append(stars, ratingStatus);
+  }
 
   const bio = document.createElement("p");
   bio.className = "bio";
@@ -124,15 +149,21 @@ function createProfessionalCard(professional, registrationIndex){
   profileButton.type = "button";
   profileButton.textContent = "Ver perfil";
 
+  const reviewButton = document.createElement("button");
+  reviewButton.className = "outline-btn review-btn";
+  reviewButton.type = "button";
+  reviewButton.textContent = "Avaliar";
+  reviewButton.setAttribute("aria-label", `Avaliar ${professional.name}`);
+
   const contactLink = createWhatsAppLink(professional);
   if(contactLink){
-    footer.append(location, contactLink, profileButton);
+    footer.append(location, contactLink, profileButton, reviewButton);
   } else {
     const addWhatsAppButton = document.createElement("button");
     addWhatsAppButton.className = "outline-btn add-whatsapp-btn";
     addWhatsAppButton.type = "button";
     addWhatsAppButton.textContent = "Adicionar WhatsApp";
-    footer.append(location, addWhatsAppButton, profileButton);
+    footer.append(location, addWhatsAppButton, profileButton, reviewButton);
   }
   card.append(avatar, badge, name, profession, rating, bio, footer);
   return card;
@@ -257,6 +288,25 @@ grid.addEventListener("click", event => {
     return;
   }
 
+  const reviewButton = event.target.closest(".review-btn");
+  if(reviewButton){
+    const card = reviewButton.closest(".professional-card");
+    reviewingProfessionalIndex = Number(card.dataset.registrationIndex);
+    const professional = registeredProfessionals[reviewingProfessionalIndex];
+    if(!professional) return;
+
+    reviewForm.reset();
+    document.getElementById("reviewComment").setCustomValidity("");
+    reviewStatus.classList.remove("is-error");
+    reviewStatus.textContent = "";
+    openModal(
+      `Avaliar ${professional.name}`,
+      "Escolha uma nota e conte como foi sua experiência com este profissional.",
+      "review"
+    );
+    return;
+  }
+
   const button = event.target.closest(".profile-btn");
   if(!button) return;
 
@@ -266,10 +316,72 @@ grid.addEventListener("click", event => {
   const bio = card.querySelector(".bio").textContent;
   const location = card.querySelector(".card-footer span").textContent;
   const isNewProfile = card.querySelector(".new-profile");
-  const details = isNewProfile
-    ? `${profession}. ${bio} ${location}. Perfil novo, ainda sem avaliações.`
-    : `${profession}. Nesta demonstração, a página de perfil pode receber fotos, portfólio, avaliações, serviços, disponibilidade e botão para solicitar orçamento.`;
+  const registrationIndex = Number(card.dataset.registrationIndex);
+  const registeredProfessional = registeredProfessionals[registrationIndex];
+  let details = `${profession}. Nesta demonstração, a página de perfil pode receber fotos, portfólio, avaliações, serviços, disponibilidade e botão para solicitar orçamento.`;
+  if(isNewProfile && registeredProfessional){
+    const reviews = registeredProfessional.reviews || [];
+    const reviewDetails = reviews.length
+      ? `Avaliação média ${(
+        reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
+      ).toLocaleString("pt-BR", {minimumFractionDigits: 1, maximumFractionDigits: 1})} de 5, com ${reviews.length} avaliações. Comentários: ${reviews.map(review => `${review.rating}/5 — ${review.comment}`).join(" | ")}`
+      : "Ainda sem avaliações.";
+    details = `${profession}. ${bio} ${location}. ${reviewDetails}`;
+  }
   openModal(name, details);
+});
+
+reviewForm.addEventListener("submit", event => {
+  event.preventDefault();
+  reviewStatus.classList.remove("is-error");
+
+  const professional = registeredProfessionals[reviewingProfessionalIndex];
+  if(!professional){
+    reviewStatus.textContent = "Não foi possível encontrar este perfil. Feche a janela e tente novamente.";
+    reviewStatus.classList.add("is-error");
+    return;
+  }
+
+  const formData = new FormData(reviewForm);
+  const rating = Number(formData.get("rating"));
+  const comment = formData.get("comment").trim();
+  if(!comment){
+    document.getElementById("reviewComment").setCustomValidity("Escreva um comentário antes de enviar.");
+    document.getElementById("reviewComment").reportValidity();
+    return;
+  }
+
+  const updatedProfessionals = [...registeredProfessionals];
+  updatedProfessionals[reviewingProfessionalIndex] = {
+    ...professional,
+    reviews: [
+      ...(professional.reviews || []),
+      {rating, comment, createdAt: new Date().toISOString()}
+    ]
+  };
+
+  try {
+    window.localStorage.setItem(storageKey, JSON.stringify(updatedProfessionals));
+    registeredProfessionals = updatedProfessionals;
+    const card = grid.querySelector(`[data-registration-index="${reviewingProfessionalIndex}"]`);
+    if(card){
+      card.replaceWith(createProfessionalCard(
+        registeredProfessionals[reviewingProfessionalIndex],
+        reviewingProfessionalIndex
+      ));
+    }
+    reviewingProfessionalIndex = null;
+    closeModal();
+    openModal("Avaliação enviada", "Obrigado! A avaliação foi salva neste navegador. Para ficar visível a clientes em outros dispositivos, é necessário conectar um banco de dados.");
+  } catch(error) {
+    console.error("Não foi possível salvar a avaliação.", error);
+    reviewStatus.textContent = "Não foi possível salvar a avaliação neste navegador. Verifique as permissões de armazenamento e tente novamente.";
+    reviewStatus.classList.add("is-error");
+  }
+});
+
+document.getElementById("reviewComment").addEventListener("input", event => {
+  event.target.setCustomValidity("");
 });
 
 document.querySelectorAll(".filter").forEach(filter => {

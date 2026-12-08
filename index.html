@@ -255,6 +255,22 @@
         <p class="form-status" id="registerStatus" role="status" aria-live="polite"></p>
         <button class="btn btn-primary" type="submit">Cadastrar profissional</button>
       </form>
+      <form id="reviewForm" hidden>
+        <label for="reviewRating">Sua nota</label>
+        <select id="reviewRating" name="rating" required>
+          <option value="">Selecione de 1 a 5 estrelas</option>
+          <option value="5">5 estrelas — Excelente</option>
+          <option value="4">4 estrelas — Muito bom</option>
+          <option value="3">3 estrelas — Bom</option>
+          <option value="2">2 estrelas — Regular</option>
+          <option value="1">1 estrela — Ruim</option>
+        </select>
+        <label for="reviewComment">Conte como foi sua experiência</label>
+        <textarea id="reviewComment" name="comment" rows="4" maxlength="500" required></textarea>
+        <p class="form-note">No protótipo, a avaliação fica salva somente neste navegador e não tem verificação de identidade.</p>
+        <p class="form-status" id="reviewStatus" role="status" aria-live="polite"></p>
+        <button class="btn btn-primary" type="submit">Enviar avaliação</button>
+      </form>
     </div>
   </div>
 
